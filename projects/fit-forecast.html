@@ -91,6 +91,14 @@ main#main{max-width:none;padding:0}
 .tabs button{background:color-mix(in srgb,var(--sc) 35%,#fff);border-color:color-mix(in srgb,var(--sc) 70%,#000 0%);color:#121316}
 .tabs button[aria-selected=true]{background:var(--sc);border-color:#121316;box-shadow:inset 0 0 0 1px #121316}
 #seasons{transition:background .6s ease}
+.byctl{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.mode{display:inline-flex;border:1.5px solid #121316;border-radius:999px;overflow:hidden}
+.mode button{border:0;background:#fff;padding:7px 16px;min-height:40px;font-weight:600;color:#121316}
+.mode button[aria-pressed=true]{background:#121316;color:#fff}
+.tabs{justify-content:flex-end}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+@media(max-width:600px){.byctl{align-items:flex-start}.tabs{justify-content:flex-start}}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .card{margin:0}
 .card figcaption,.strip figure{color:#2b2d31}
@@ -164,8 +172,9 @@ figure.playing::after{opacity:0}
 
 <section class="band" id="seasons">
  <div class="wrap">
-  <div class="head"><div><h2>By season</h2><p id="seasub"></p></div>
-   <div class="tabs" role="tablist" id="tabs"></div></div>
+  <div class="head"><div><h2 id="byh">By season</h2><p id="seasub"></p></div>
+   <div class="byctl"><div class="mode" role="group" aria-label="Browse by"><button data-m="season" aria-pressed="true">Season</button><button data-m="color" aria-pressed="false">Color</button></div>
+   <div class="tabs" role="tablist" id="tabs"></div></div></div>
   <div class="grid" id="grid"></div>
  </div>
 </section>
@@ -230,13 +239,22 @@ function renderStrip(){$("nfits").textContent=FITS.length;const s=[...FITS].sort
   const lo=s[0].feels,hi=s.at(-1).feels;
   $("ramp").style.background=`linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(k=>tcol(lo+(hi-lo)*k)).join(",")})`;}
 function renderScale(){const s=FITS.map(f=>f.feels);$("scale").innerHTML=`<span>${deg(Math.min(...s))}°${unit} · coldest</span><span>hottest · ${deg(Math.max(...s))}°${unit}</span>`}
-function renderTabs(){const names=["Winter","Spring","Summer","Fall"];
-  const sc=n=>{const v=FITS.filter(f=>f.season===n).map(f=>f.feels);return tcol(v.length?v.reduce((a,b)=>a+b,0)/v.length:15)};
-  $("seasons").style.background=`color-mix(in srgb,${sc(tab)} 30%,#fff)`;
-  $("tabs").innerHTML=names.map(n=>`<button role="tab" aria-selected="${n===tab}" data-s="${n}" style="--sc:${sc(n)}">${n} <span style="opacity:.6">${FITS.filter(f=>f.season===n).length}</span></button>`).join("");
-  const list=FITS.filter(f=>f.season===tab).sort((a,b)=>a.feels-b.feels);
+const COLORS=[["Black","#1d1d1f"],["Grey","#9a9ca1"],["Earth tones","#8a6a48"],["Cream & white","#efe7d6"],["Blue & denim","#6f8fb3"],["Color pop","linear-gradient(135deg,#7ac943 0 33%,#ff7a45 33% 66%,#e85d9c 66%)"]];
+let mode="season", ctab=null;
+function renderTabs(){
+  const isC=mode==="color", key=isC?"color":"season";
+  const names=isC?COLORS.map(c=>c[0]):["Winter","Spring","Summer","Fall"];
+  if(isC&&!ctab)ctab=names.map(n=>[n,FITS.filter(f=>f.color===n).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const cur=isC?ctab:tab;
+  const avg=n=>{const v=FITS.filter(f=>f[key]===n).map(f=>f.feels);return tcol(v.length?v.reduce((a,b)=>a+b,0)/v.length:15)};
+  $("byh").textContent=isC?"By color":"By season";
+  document.querySelectorAll(".mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
+  $("seasons").style.background=isC?"#fff":`color-mix(in srgb,${avg(cur)} 30%,#fff)`;
+  $("tabs").innerHTML=names.map(n=>{const sw=isC?COLORS.find(c=>c[0]===n)[1]:"";
+    return `<button role="tab" aria-selected="${n===cur}" data-s="${n}" style="--sc:${isC?"#fff":avg(n)}">${isC?`<i class="sw" style="background:${sw}"></i>`:""}${n} <span style="opacity:.6">${FITS.filter(f=>f[key]===n).length}</span></button>`}).join("");
+  const list=FITS.filter(f=>f[key]===cur).sort((a,b)=>a.feels-b.feels);
   const fs=list.map(f=>f.feels);
-  $("seasub").textContent=list.length?`${list.length} fits · day averages ${deg(Math.min(...fs))}° to ${deg(Math.max(...fs))}°${unit}`:"";
+  $("seasub").textContent=list.length?`${list.length} fits · ${deg(Math.min(...fs))}° to ${deg(Math.max(...fs))}°${unit}`:"";
   $("grid").innerHTML=list.map(f=>card(f,"card").replace("<figcaption class=\"meta\">",`<figcaption><span class="dot" style="background:${tcol(f.feels)}"></span>`)).join("");}
 function setUnit(u){unit=u;store.set("ff-unit",u);$("uC").setAttribute("aria-pressed",u==="C");$("uF").setAttribute("aria-pressed",u==="F");renderStrip();render.quiet=true;render();render.quiet=false;renderTabs()}
 function chips(){$("chips").innerHTML=SNAP.map((c,i)=>`<button data-i="${i}" aria-pressed="${!override&&place&&place.name===c.name}">${esc(c.name)}</button>`).join("")}
@@ -273,7 +291,8 @@ async function pickChip(i){const c=CHIPS[i];
 $("uC").onclick=()=>setUnit("C");$("uF").onclick=()=>setUnit("F");
 $("chips").onclick=e=>{const b=e.target.closest("button");if(b)pickChip(+b.dataset.i)};
 $("slider").oninput=()=>{override=[+$("slider").value,+$("slider").value,0,0,false];chipsLive();render()};
-$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.s;renderTabs()}};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){if(mode==="color")ctab=b.dataset.s;else tab=b.dataset.s;renderTabs()}};
+document.querySelector(".mode").onclick=e=>{const b=e.target.closest("button");if(b){mode=b.dataset.m;renderTabs()}};
 $("prev").onclick=()=>$("strip").scrollBy({left:-400,behavior:"smooth"});$("next").onclick=()=>$("strip").scrollBy({left:400,behavior:"smooth"});
 $("strip").onkeydown=e=>{if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("prev").click()};
 $("geo").onclick=()=>{
