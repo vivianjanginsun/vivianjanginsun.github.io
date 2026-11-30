@@ -41,7 +41,7 @@ main#main{max-width:none;padding:0}
 .unit button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 /* hero */
 #hero{background:var(--sky);color:#121316;transition:background .8s ease}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"read picks" "ctrl picks";column-gap:clamp(20px,4vw,56px);align-items:center}.read{grid-area:read;align-self:end}.ctrl{grid-area:ctrl;align-self:start}.picks{grid-area:picks}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"read pickcol" "ctrl pickcol";column-gap:clamp(20px,4vw,56px);align-items:center}.read{grid-area:read;align-self:end}.ctrl{grid-area:ctrl;align-self:start}.picks{grid-area:picks}
 .where{font-weight:600;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .where small{font-weight:500;opacity:.7}
 .big{font-size:clamp(84px,13vw,168px);font-weight:900;font-stretch:118%;margin:6px 0 2px}
@@ -62,6 +62,7 @@ main#main{max-width:none;padding:0}
 .chips button{border:1.5px solid rgba(18,19,22,.3);background:rgba(255,255,255,.45);border-radius:999px;padding:6px 14px;min-height:38px;font-weight:500}
 .chips button[aria-pressed=true]{background:#fff;border-color:#121316}
 .note{font-size:13px;opacity:.8;margin:12px 0 0}
+.pickcol{grid-area:pickcol}.pickcol .line{margin:0 0 16px}
 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
 .pick{margin:0;background:#fff;color:#121316;border-radius:18px;padding:8px;box-shadow:0 18px 40px rgba(18,19,22,.18);transform:rotate(var(--r));transition:transform .4s}
 .pick:hover{transform:rotate(0) translateY(-4px)}
@@ -87,7 +88,9 @@ main#main{max-width:none;padding:0}
 /* seasons */
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button{background:color-mix(in srgb,var(--sc) 35%,#fff);border-color:color-mix(in srgb,var(--sc) 70%,#000 0%);color:#121316}
+.tabs button[aria-selected=true]{background:var(--sc);border-color:#121316;box-shadow:inset 0 0 0 1px #121316}
+#seasons{transition:background .6s ease}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .card{margin:0}
 .card figcaption,.strip figure{color:#2b2d31}
@@ -96,8 +99,8 @@ main#main{max-width:none;padding:0}
 .card figcaption b{color:var(--ink);font-size:15px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"read" "picks" "ctrl";row-gap:18px}}
-@media(max-width:600px){.picks{gap:8px}.pick{padding:5px;border-radius:12px}.pick .meta{font-size:12px}.pick b{font-size:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"read" "pickcol" "ctrl";row-gap:18px}}
+@media(max-width:600px){.pick .lab{display:none}.picks{gap:8px}.pick{padding:5px;border-radius:12px}.pick .meta{font-size:12px}.pick b{font-size:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 figure.has-clip{position:relative}
 figure.has-clip::after{content:"▶ hover";position:absolute;top:14px;right:14px;font:600 11px/1 Inter,sans-serif;color:#fff;background:rgba(18,19,22,.6);padding:4px 7px;border-radius:999px;pointer-events:none;transition:opacity .2s}
 .strip figure.has-clip::after{content:"▶";top:6px;right:6px;padding:3px 5px}
@@ -128,7 +131,6 @@ figure.playing::after{opacity:0}
    <div class="big" id="temp">–</div>
    <div class="hl" id="hl"></div>
    <div class="cond" id="cond"></div>
-   <p class="line" id="line"></p>
   </div>
   <div class="ctrl">
    <div class="find">
@@ -145,7 +147,7 @@ figure.playing::after{opacity:0}
    </div>
    <p class="note" id="note"></p>
   </div>
-  <div class="picks" id="picks"></div>
+  <div class="pickcol"><p class="line" id="line">Fit Ideas</p><div class="picks" id="picks"></div></div>
  </div>
 </section>
 
@@ -213,7 +215,7 @@ function render(){
   $("hl").innerHTML=(!override&&place.hl)?`<div><span>High</span>${deg(place.hl[0])}°</div><div><span>Low</span>${deg(place.hl[1])}°</div>`:"";
   $("cond").innerHTML=override?"":`<span>${deg(t)}° right now</span>`;
   const m=match(feels,wet);
-  $("line").textContent="Fit Ideas";
+  
   const rot=["-2.5deg","1.5deg","-1deg"];
   $("picks").innerHTML=m.map((x,i)=>card(x.f,"pick",i===0?'<span class="lab">Closest match</span>':"").replace('class="pick',`style="--r:${rot[i]}" class="pick`)).join("");
   const ids=new Set(m.map(x=>x.f.id));
@@ -228,7 +230,9 @@ function renderStrip(){const s=[...FITS].sort((a,b)=>a.feels-b.feels);
   $("ramp").style.background=`linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(k=>tcol(lo+(hi-lo)*k)).join(",")})`;}
 function renderScale(){const s=FITS.map(f=>f.feels);$("scale").innerHTML=`<span>${deg(Math.min(...s))}°${unit} · coldest</span><span>hottest · ${deg(Math.max(...s))}°${unit}</span>`}
 function renderTabs(){const names=["Winter","Spring","Summer","Fall"];
-  $("tabs").innerHTML=names.map(n=>`<button role="tab" aria-selected="${n===tab}" data-s="${n}">${n} <span style="opacity:.6">${FITS.filter(f=>f.season===n).length}</span></button>`).join("");
+  const sc=n=>{const v=FITS.filter(f=>f.season===n).map(f=>f.feels);return tcol(v.length?v.reduce((a,b)=>a+b,0)/v.length:15)};
+  $("seasons").style.background=`color-mix(in srgb,${sc(tab)} 30%,#fff)`;
+  $("tabs").innerHTML=names.map(n=>`<button role="tab" aria-selected="${n===tab}" data-s="${n}" style="--sc:${sc(n)}">${n} <span style="opacity:.6">${FITS.filter(f=>f.season===n).length}</span></button>`).join("");
   const list=FITS.filter(f=>f.season===tab).sort((a,b)=>a.feels-b.feels);
   const fs=list.map(f=>f.feels);
   $("seasub").textContent=list.length?`${list.length} fits · day averages ${deg(Math.min(...fs))}° to ${deg(Math.max(...fs))}°${unit}`:"";
