@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit Forecast | Vivian Insun Jang</title>
+<meta name="description" content="Fit Forecast: my fit checks matched to the weather where you are. A project by Vivian Insun Jang.">
+<meta name="author" content="Vivian Insun Jang">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..500&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* VOICE: playful, personal, a little nerdy — a lookbook that reads the sky
+   IDEA: a TV weather forecast where the "forecast" is an outfit
+   PICTURE: the hero ground takes the colour of the temperature; huge day-average number beside three matching fits
+   COLOUR and TYPE: temperature ramp (ice blue → peach → coral) on white, near-black ink; Archivo expanded + Inter
+   LAYOUT: forecast band, then a coldest→hottest thermometer strip, then season tabs */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#101114);--ink:light-dark(#121316,#f3f3f1);--soft:light-dark(#5b5f66,#a8abb2);--line:light-dark(#e6e6e3,#2a2c31);--card:light-dark(#fff,#1a1b1f);--sky:#bcd9ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:Archivo,Inter,sans-serif;font-stretch:112%;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+.site-header,.site-footer,.skip{font-family:Literata,"Gowun Dodum",Georgia,serif}
+.site-footer{max-width:var(--page)}
+main#main{max-width:none;padding:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px;font-weight:600;width:min(1072px,100% - 2*clamp(16px,4vw,40px));margin:0 auto}
+.band{padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
+.wrap{max-width:1072px}
+.credit{margin:0;color:var(--soft);font-size:14px}.credit .wrap{display:block}
+.top a{color:inherit;text-decoration:none}
+.brand{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:900;font-size:clamp(26px,3.4vw,38px);margin:0;line-height:1.05}
+.unit{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.unit button{border:0;background:none;padding:8px 14px;min-height:40px;font-weight:600}
+.unit button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* hero */
+#hero{background:var(--sky);color:#121316;transition:background .8s ease}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"read picks" "ctrl picks";column-gap:clamp(20px,4vw,56px);align-items:center}.read{grid-area:read;align-self:end}.ctrl{grid-area:ctrl;align-self:start}.picks{grid-area:picks}
+.where{font-weight:600;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.where small{font-weight:500;opacity:.7}
+.big{font-size:clamp(84px,13vw,168px);font-weight:900;font-stretch:118%;margin:6px 0 2px}
+.big sup{font-size:.38em;vertical-align:.95em;margin-left:4px}
+.hl{font-family:Archivo,sans-serif;font-size:clamp(20px,2.4vw,26px);font-weight:800;margin:0 0 8px;display:flex;gap:18px}.hl span{font-weight:500;opacity:.7;margin-right:4px}
+.cond{font-size:19px;font-weight:600}
+.cond span{font-weight:500;opacity:.75}
+.line{font-family:Archivo,sans-serif;font-size:clamp(20px,2.2vw,26px);font-weight:700;margin:18px 0 14px;text-wrap:balance}
+.find{margin-top:18px;display:grid;gap:10px}
+.searchrow{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.searchrow input{flex:1 1 200px;min-height:46px;border-radius:12px;border:1.5px solid rgba(18,19,22,.25);background:rgba(255,255,255,.8);padding:0 14px;font-size:16px;color:#121316}
+.btn{min-height:46px;border-radius:12px;border:1.5px solid #121316;background:#121316;color:#fff;padding:0 16px;font-weight:600}
+.btn.ghost{background:transparent;color:#121316}
+.sugg{position:absolute;top:50px;left:0;right:0;background:#fff;color:#121316;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);list-style:none;margin:0;padding:6px;z-index:5}
+.sugg button{width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;min-height:44px}
+.sugg button:hover,.sugg button:focus{background:#eef3ff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1.5px solid rgba(18,19,22,.3);background:rgba(255,255,255,.45);border-radius:999px;padding:6px 14px;min-height:38px;font-weight:500}
+.chips button[aria-pressed=true]{background:#fff;border-color:#121316}
+.note{font-size:13px;opacity:.8;margin:12px 0 0}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.pick{margin:0;background:#fff;color:#121316;border-radius:18px;padding:8px;box-shadow:0 18px 40px rgba(18,19,22,.18);transform:rotate(var(--r));transition:transform .4s}
+.pick:hover{transform:rotate(0) translateY(-4px)}
+.pick img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;display:block;background:#ddd}
+.pick .meta{padding:8px 4px 2px;font-size:13px;line-height:1.35}
+.pick b{font-family:Archivo,sans-serif;font-size:20px;font-weight:800}
+.lab{display:inline-block;font-size:12px;font-weight:600;background:#121316;color:#fff;border-radius:6px;padding:2px 7px;margin-bottom:6px}
+/* playground */
+.play{margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px;background:rgba(255,255,255,.45);border-radius:14px;padding:10px 14px}
+.play input[type=range]{flex:1 1 180px;accent-color:#121316;min-height:32px}
+.play label{display:flex;gap:6px;align-items:center;font-weight:500}
+/* thermometer strip */
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 4px}
+.strip figure{flex:none;width:92px;margin:0;scroll-snap-align:start;text-align:center;font-size:13px;font-weight:600}
+.strip img{width:92px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;display:block;border:3px solid transparent;transition:border-color .3s,transform .3s}
+.strip figure.hit img{border-color:#121316;transform:translateY(-4px)}
+.ramp{height:12px;border-radius:999px;margin-top:6px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:6px}
+.stripnav{display:flex;gap:8px}
+.stripnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--soft)}
+/* seasons */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{margin:0}
+.card img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block;background:var(--line)}
+.card figcaption{font-size:13px;padding-top:8px;line-height:1.4;color:var(--soft)}
+.card figcaption b{color:var(--ink);font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"read" "picks" "ctrl";row-gap:18px}}
+@media(max-width:600px){.picks{gap:8px}.pick{padding:5px;border-radius:12px}.pick .meta{font-size:12px}.pick b{font-size:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+figure.has-clip{position:relative}
+figure.has-clip::after{content:"▶ hover";position:absolute;top:14px;right:14px;font:600 11px/1 Inter,sans-serif;color:#fff;background:rgba(18,19,22,.6);padding:4px 7px;border-radius:999px;pointer-events:none;transition:opacity .2s}
+.strip figure.has-clip::after{content:"▶";top:6px;right:6px;padding:3px 5px}
+figure.playing::after{opacity:0}
+@media(hover:none){figure.has-clip::after{content:"▶";padding:3px 6px}}
+.vid{position:absolute;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .25s;background:#000}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="wordmark" href="../index.html">Vivian Insun Jang</a>
+  <nav aria-label="Site">
+    <a href="../index.html#projects">Projects</a>
+    <a href="../about.html">About</a>
+  </nav>
+</header>
+<main id="main">
+<div class="top"><h1 class="brand">Fit Forecast</h1>
+  <div class="unit" role="group" aria-label="Temperature unit"><button id="uC" aria-pressed="true">°C</button><button id="uF" aria-pressed="false">°F</button></div>
+</div>
+
+<section id="hero" class="band" aria-live="polite">
+ <div class="wrap hero">
+  <div class="read">
+   <div class="where" id="where">Finding your weather…</div>
+   <div class="big" id="temp">–</div>
+   <div class="hl" id="hl"></div>
+   <div class="cond" id="cond"></div>
+   <p class="line" id="line"></p>
+  </div>
+  <div class="ctrl">
+   <div class="find">
+    <form class="searchrow" id="sform" autocomplete="off">
+     <input id="q" type="search" placeholder="Try another city…" aria-label="Search a city">
+     <button class="btn ghost" type="button" id="geo">Use my location</button>
+     <ul class="sugg" id="sugg" hidden></ul>
+    </form>
+    <div class="chips" id="chips"></div>
+   </div>
+   <div class="play" id="play">
+    <label for="slider">Try any weather</label>
+    <input type="range" id="slider" min="-12" max="38" step="1" value="5">
+    <label><input type="checkbox" id="wet"> rainy</label>
+   </div>
+   <p class="note" id="note"></p>
+  </div>
+  <div class="picks" id="picks"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <div class="head"><div><h2>Every fit, coldest to hottest</h2><p id="stripsub">51 fit checks from New York, 2023–2026, placed by the average temperature of the day I wore them.</p></div>
+   <div class="stripnav"><button id="prev" aria-label="Scroll colder">←</button><button id="next" aria-label="Scroll warmer">→</button></div></div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Fits sorted by temperature"></div>
+  <div class="ramp" id="ramp"></div>
+  <div class="scale" id="scale"></div>
+ </div>
+</section>
+
+<section class="band" id="seasons">
+ <div class="wrap">
+  <div class="head"><div><h2>By season</h2><p id="seasub"></p></div>
+   <div class="tabs" role="tablist" id="tabs"></div></div>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<p class="band credit"><span class="wrap">Your location stays in your browser; nothing is stored. Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</span></p>
+</main>
+<footer class="site-footer">
+  <a href="mailto:vij2@cornell.edu">vij2@cornell.edu</a>
+  <a href="https://www.linkedin.com/in/vivian-jang/" target="_blank" rel="noopener">LinkedIn</a>
+  <a href="../resume/Vivian_Jang_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
+</footer>
+
+<script src="fit-forecast-data.js"></script>
+<script>
+{
+const FITS=(window.FITS||[]).map(f=>({...f,feels:f.avg,wet:f.code>=51}));  // feels = the day's average (or a manual override)
+// Snapshot used when live requests are blocked (e.g. inside the prototype viewer). Captured 2026-11-29.
+const SNAP=[{"name":"New York","country":"United States","lat":40.71,"lon":-74.01,"asof":"2026-11-29T06:15","now":[4.5,1,0,0],"hl":[11.8,4.1]},{"name":"Seoul","country":"South Korea","lat":37.57,"lon":126.98,"asof":"2026-11-29T20:15","now":[3.5,0.4,1,0],"hl":[5.6,-2.7]},{"name":"London","country":"United Kingdom","lat":51.51,"lon":-0.13,"asof":"2026-11-29T11:15","now":[8.8,6.3,0,0],"hl":[11,7.9]},{"name":"Tokyo","country":"Japan","lat":35.68,"lon":139.69,"asof":"2026-11-29T20:15","now":[7.4,4.1,0,0],"hl":[13.3,6]},{"name":"Sydney","country":"Australia","lat":-33.87,"lon":151.21,"asof":"2026-11-29T22:15","now":[19.7,22.3,0,12],"hl":[24.4,19.4]},{"name":"Dubai","country":"UAE","lat":25.2,"lon":55.27,"asof":"2026-11-29T15:15","now":[27.5,29.9,0,0],"hl":[29.4,22.8]}];
+const WMO={0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Showers",81:"Showers",82:"Heavy showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let unit=store.get("ff-unit")||"C", when="now", live=null, place=null, override=null, tab=null;
+const deg=c=>Math.round(unit==="F"?c*9/5+32:c);
+const fmtDate=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+// temperature → colour (ice blue, sky, butter, peach, coral)
+const STOPS=[[-10,[150,190,255]],[2,[188,217,255]],[12,[214,236,226]],[19,[255,236,170]],[25,[255,196,150]],[32,[255,138,110]]];
+function tcol(c){if(c<=STOPS[0][0])return`rgb(${STOPS[0][1]})`;for(let i=1;i<STOPS.length;i++){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i];if(c<=b){const k=(c-a)/(b-a);return`rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))})`}}return`rgb(${STOPS.at(-1)[1]})`}
+
+function season(dateStr,lat){const m=new Date(dateStr).getMonth()+1;let s=[12,1,2].includes(m)?0:m<=5?1:m<=8?2:3;if(lat<0)s=(s+2)%4;return["Winter","Spring","Summer","Fall"][s]}
+function match(feels,wet){return FITS.map(f=>({f,score:Math.abs(f.feels-feels)+(f.wet!==wet?3:0)})).sort((a,b)=>a.score-b.score).slice(0,3)}
+function quip(feels,best){const d=best.f.feels-feels;
+  if(feels<FITS.reduce((m,f)=>Math.min(m,f.feels),99)-2)return"Colder than anything I've filmed. Here's my most bundled-up, plus another layer.";
+  if(feels>FITS.reduce((m,f)=>Math.max(m,f.feels),-99)+2)return"Hotter than any day I've filmed. Go lighter than these, and find shade.";
+  if(Math.abs(d)<=2)return"I've dressed for almost exactly this. Here's what I wore:";
+  return"Here's what I wore on days that felt like this:"}
+
+function card(f,cls,extra=""){return`<figure class="${cls}${f.clip?" has-clip":""}"${f.clip?` data-id="${f.id}"`:""}>${extra}<img src="${f.img}" alt="Fit check from ${esc(fmtDate(f.date))}, ${esc(f.cond)}" loading="lazy"><figcaption class="meta"><b>${deg(f.avg)}°</b> day avg · ${f.override?"styled for it":`${deg(f.lo)}–${deg(f.hi)}°`}<br>${esc(f.cond)} · ${esc(fmtDate(f.date))}</figcaption></figure>`}
+
+function render(){
+  let w=override||(place&&place[when]);
+  if(!w)return;
+  const [t,fl,code,pp]=w; const wet=override?override[4]:(code>=51||pp>=50);
+  const feels=override?override[0]:(place.hl?(place.hl[0]+place.hl[1])/2:fl);
+  $("hero").style.background=tcol(feels);
+  $("where").innerHTML=override?`Custom weather <small>· from the slider</small>`:`${esc(place.name)}<small>· ${esc(place.country||"")}</small>`;
+  $("temp").innerHTML=`${deg(feels)}<sup>°${unit}</sup>`;
+  $("hl").innerHTML=(!override&&place.hl)?`<div><span>High</span>${deg(place.hl[0])}°</div><div><span>Low</span>${deg(place.hl[1])}°</div>`:"";
+  $("cond").innerHTML=override?`${wet?"Rainy":"Dry"} <span>· day average</span>`:`${esc(WMO[code]||"")} <span>· today's average · ${deg(t)}° right now${pp>=30?` · ${pp}% chance of rain`:""}</span>`;
+  const m=match(feels,wet);
+  $("line").textContent=quip(feels,m[0]);
+  const rot=["-2.5deg","1.5deg","-1deg"];
+  $("picks").innerHTML=m.map((x,i)=>card(x.f,"pick",i===0?'<span class="lab">Closest match</span>':"").replace('class="pick',`style="--r:${rot[i]}" class="pick`)).join("");
+  const ids=new Set(m.map(x=>x.f.id));
+  document.querySelectorAll("#strip figure").forEach(el=>el.classList.toggle("hit",ids.has(+el.dataset.id)));
+  const first=document.querySelector("#strip figure.hit"); if(first&&!render.quiet){const st=$("strip");st.scrollTo({left:first.offsetLeft-st.offsetLeft-st.clientWidth/2+first.clientWidth/2,behavior:"smooth"})}
+  if(tab===null){tab=season(new Date().toISOString(),place?place.lat:40);renderTabs()}
+  renderScale();
+}
+function renderStrip(){const s=[...FITS].sort((a,b)=>a.feels-b.feels);
+  $("strip").innerHTML=s.map(f=>`<figure data-id="${f.id}"${f.clip?' class="has-clip"':""}><img src="${f.img}" alt="" loading="lazy">${deg(f.feels)}°</figure>`).join("");
+  const lo=s[0].feels,hi=s.at(-1).feels;
+  $("ramp").style.background=`linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(k=>tcol(lo+(hi-lo)*k)).join(",")})`;}
+function renderScale(){const s=FITS.map(f=>f.feels);$("scale").innerHTML=`<span>${deg(Math.min(...s))}°${unit} · coldest</span><span>hottest · ${deg(Math.max(...s))}°${unit}</span>`}
+function renderTabs(){const names=["Winter","Spring","Summer","Fall"];
+  $("tabs").innerHTML=names.map(n=>`<button role="tab" aria-selected="${n===tab}" data-s="${n}">${n} <span style="opacity:.6">${FITS.filter(f=>f.season===n).length}</span></button>`).join("");
+  const list=FITS.filter(f=>f.season===tab).sort((a,b)=>a.feels-b.feels);
+  const fs=list.map(f=>f.feels);
+  $("seasub").textContent=list.length?`${list.length} fits · day averages ${deg(Math.min(...fs))}° to ${deg(Math.max(...fs))}°${unit}`:"";
+  $("grid").innerHTML=list.map(f=>card(f,"card").replace("<figcaption class=\"meta\">",`<figcaption><span class="dot" style="background:${tcol(f.feels)}"></span>`)).join("");}
+function setUnit(u){unit=u;store.set("ff-unit",u);$("uC").setAttribute("aria-pressed",u==="C");$("uF").setAttribute("aria-pressed",u==="F");renderStrip();render.quiet=true;render();render.quiet=false;renderTabs()}
+function chips(){$("chips").innerHTML=SNAP.map((c,i)=>`<button data-i="${i}" aria-pressed="${!override&&place&&place.name===c.name}">${esc(c.name)}</button>`).join("")}
+
+// ---- live data (works on the real site; blocked inside the prototype viewer) ----
+const tfetch=(u,ms=5000)=>Promise.race([fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}),new Promise((_,j)=>setTimeout(()=>j("timeout"),ms))]);
+async function forecast(name,country,lat,lon){
+  const d=await tfetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto`);
+  const H=d.hourly,day=d.current.time.slice(0,10),hr=+d.current.time.slice(11,13);
+  const n=new Date(day+"T12:00Z");n.setUTCDate(n.getUTCDate()+1);const tom=n.toISOString().slice(0,10);
+  const at=iso=>{const i=H.time.indexOf(iso);return[H.temperature_2m[i],H.apparent_temperature[i],H.weather_code[i],H.precipitation_probability[i]]};
+  const iN=H.time.indexOf(d.current.time.slice(0,13)+":00");
+  return{name,country,lat,lon,now:[d.current.temperature_2m,d.current.apparent_temperature,d.current.weather_code,H.precipitation_probability[iN]],tonight:at((hr>=21?tom:day)+"T21:00"),tomorrow:at(tom+"T13:00"),hl:[d.daily.temperature_2m_max[0],d.daily.temperature_2m_min[0]]};
+}
+function setPlace(p){place=p;override=null;chipsLive();render()}
+function demoNote(){$("note").textContent="Couldn't load live weather just now, so this shows a sample day in New York. Try a city below."}
+async function boot(){
+  renderStrip();setUnit(unit);
+  try{const ip=await tfetch("https://ipapi.co/json/",4000);
+    if(!store.get("ff-unit")&&ip.country_code==="US")setUnit("F");
+    setPlace(await forecast(ip.city,ip.country_name,ip.latitude,ip.longitude));live=true;$("note").textContent="Rough location from your network. Not right? Search or use your location.";
+    SNAP.length=0;// live mode: chips load live too
+  }catch(e){live=false;setPlace(SNAP[0]);demoNote()}
+  chipsLive();
+}
+const CHIPS=[["New York","United States",40.71,-74.01],["Seoul","South Korea",37.57,126.98],["London","United Kingdom",51.51,-0.13],["Tokyo","Japan",35.68,139.69],["Sydney","Australia",-33.87,151.21],["Dubai","UAE",25.2,55.27]];
+function chipsLive(){$("chips").innerHTML=CHIPS.map((c,i)=>`<button data-i="${i}" aria-pressed="${!override&&place&&place.name===c[0]}">${esc(c[0])}</button>`).join("")}
+async function pickChip(i){const c=CHIPS[i];
+  if(live){try{setPlace(await forecast(...c))}catch(e){}}else{const s=SNAP.find(x=>x.name===c[0]);if(s)setPlace(s)}
+  chipsLive()}
+
+// events
+$("uC").onclick=()=>setUnit("C");$("uF").onclick=()=>setUnit("F");
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b)pickChip(+b.dataset.i)};
+$("slider").oninput=()=>{override=[+$("slider").value,+$("slider").value,0,0,$("wet").checked];chipsLive();render()};
+$("wet").onchange=$("slider").oninput;
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.s;renderTabs()}};
+$("prev").onclick=()=>$("strip").scrollBy({left:-400,behavior:"smooth"});$("next").onclick=()=>$("strip").scrollBy({left:400,behavior:"smooth"});
+$("strip").onkeydown=e=>{if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("prev").click()};
+$("geo").onclick=()=>{
+  if(!navigator.geolocation){$("note").textContent="Location isn't available in this browser. Try searching a city.";return}
+  navigator.geolocation.getCurrentPosition(async pos=>{const{latitude:la,longitude:lo}=pos.coords;
+    try{let name="Your location",country="";try{const r=await tfetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`);name=r.city||r.locality||name;country=r.countryName||""}catch(e){}
+      setPlace(await forecast(name,country,la,lo));$("note").textContent="Using your device location. It stays in your browser."}
+    catch(e){$("note").textContent="Couldn't load the weather just now. Try a city below."}},
+  ()=>{$("note").textContent="No problem. Search a city or pick one below."},{timeout:8000,maximumAge:600000})};
+let qt;
+$("q").oninput=()=>{clearTimeout(qt);const q=$("q").value.trim();if(q.length<2){$("sugg").hidden=true;return}
+  qt=setTimeout(async()=>{let res=[];
+    if(live){try{const r=await tfetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en`);res=(r.results||[]).map(x=>[x.name,[x.admin1,x.country].filter(Boolean).join(", "),x.latitude,x.longitude])}catch(e){}}
+    else res=CHIPS.filter(c=>c[0].toLowerCase().includes(q.toLowerCase()));
+    $("sugg").innerHTML=res.length?res.map((r,i)=>`<li><button type="button" data-i="${i}">${esc(r[0])} <span style="opacity:.6">${esc(r[1])}</span></button></li>`).join(""):`<li style="padding:10px 12px">${live?"No matches":"Live search is unavailable right now. Try a city below."}</li>`;
+    $("sugg").hidden=false;$("sugg").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const r=res[+b.dataset.i];$("sugg").hidden=true;$("q").value="";
+      if(live){try{setPlace(await forecast(...r))}catch(e){}}else{const s=SNAP.find(x=>x.name===r[0]);if(s)setPlace(s)}chipsLive()}},250)};
+$("sform").onsubmit=e=>{e.preventDefault();const b=$("sugg").querySelector("button");if(b)b.click()};
+document.addEventListener("click",e=>{if(!e.target.closest(".searchrow"))$("sugg").hidden=true});
+
+// ---- hover to play (touch screens: plays while the card is on screen) ----
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches, TOUCH=matchMedia("(hover: none)").matches;
+const byId=Object.fromEntries(FITS.map(f=>[f.id,f]));
+function play(fig){if(RM)return;const f=byId[+fig.dataset.id];if(!f||!f.clip)return;
+  const img=fig.querySelector("img");let v=fig.querySelector("video");
+  if(!v){v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");v.className="vid";v.src=f.clip;fig.appendChild(v)}
+  const r=getComputedStyle(img).borderRadius;Object.assign(v.style,{left:img.offsetLeft+"px",top:img.offsetTop+"px",width:img.offsetWidth+"px",height:img.offsetHeight+"px",borderRadius:r});
+  v.play().then(()=>{v.style.opacity=1;fig.classList.add("playing")}).catch(()=>{})}
+function stop(fig){const v=fig.querySelector("video");if(v){v.pause();v.style.opacity=0}fig.classList.remove("playing")}
+document.addEventListener("pointerover",e=>{const fig=e.target.closest("figure.has-clip");if(fig&&e.pointerType!=="touch")play(fig)});
+document.addEventListener("pointerout",e=>{const fig=e.target.closest("figure.has-clip");if(fig&&!fig.contains(e.relatedTarget))stop(fig)});
+const io=TOUCH&&"IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(en=>en.isIntersecting?play(en.target):stop(en.target)),{threshold:.7}):null;
+const mo=new MutationObserver(()=>{if(io)document.querySelectorAll("figure.has-clip").forEach(el=>io.observe(el))});mo.observe(document.body,{childList:true,subtree:true});
+boot();
+}
+</script>
+</body>
+</html>
