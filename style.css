@@ -111,9 +111,11 @@ a:focus-visible, .pane:focus-visible {
   padding: var(--came);
   background: var(--lead);
   border-radius: 6px;
-  grid-template-columns: 1.55fr 1fr 1fr;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
   grid-template-rows: repeat(2, minmax(230px, 19rem));
 }
+.window .p1 { grid-row: span 2; }
+.window .p6 { grid-column: span 2; }
 
 .pane {
   position: relative;
@@ -148,7 +150,7 @@ a.pane:hover img, a.pane:hover video { filter: brightness(1.08) saturate(1.1); t
 .pane .tags { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
 a.pane:hover .name { color: var(--ruby); }
 
-.window .p6 video { object-position: 50% 8%; }
+.window .p1 video { object-position: 50% 35%; }
 
 .window.single { display: block; }
 .window.single .pane { aspect-ratio: 16 / 10; }
@@ -219,8 +221,8 @@ a.pane:hover .name { color: var(--ruby); }
 /* Smaller screens */
 
 @media (max-width: 860px) {
-  .window { grid-template-columns: 1fr 1fr; grid-template-rows: 20rem; grid-auto-rows: 15rem; }
-  .window .p1 { grid-row: auto; grid-column: auto; }
+  .window { grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-rows: 15rem; }
+  .window .p1 { grid-row: span 2; }
   .about { grid-template-columns: 1fr; }
   .about .window.single { max-width: 22rem; }
 }
@@ -228,7 +230,8 @@ a.pane:hover .name { color: var(--ruby); }
 @media (max-width: 520px) {
   :root { --came: 7px; }
   .window { grid-template-columns: 1fr; grid-template-rows: 16rem; grid-auto-rows: 14rem; }
-  .window .p1 { grid-column: auto; }
+  .window .p1 { grid-row: span 2; }
+  .window .p6 { grid-column: auto; }
   .intro { padding: 1.5rem 0 2.5rem; }
   .story p { font-size: 1.12rem; }
   .pair-grid { grid-template-columns: 1fr; }
