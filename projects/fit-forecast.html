@@ -153,7 +153,7 @@ figure.playing::after{opacity:0}
 
 <section class="band">
  <div class="wrap">
-  <div class="head"><div><h2>Every fit, coldest to hottest</h2><p id="stripsub">51 fit checks from New York, 2023–2026, placed by the average temperature of the day I wore them.</p></div>
+  <div class="head"><div><h2>Every fit, coldest to hottest</h2><p id="stripsub"><span id="nfits">50</span> fit checks from New York, 2023–2026, placed by the average temperature of the day I wore them.</p></div>
    <div class="stripnav"><button id="prev" aria-label="Scroll colder">←</button><button id="next" aria-label="Scroll warmer">→</button></div></div>
   <div class="strip" id="strip" tabindex="0" aria-label="Fits sorted by temperature"></div>
   <div class="ramp" id="ramp"></div>
@@ -224,7 +224,7 @@ function render(){
   if(tab===null){tab=season(new Date().toISOString(),place?place.lat:40);renderTabs()}
   renderScale();
 }
-function renderStrip(){const s=[...FITS].sort((a,b)=>a.feels-b.feels);
+function renderStrip(){$("nfits").textContent=FITS.length;const s=[...FITS].sort((a,b)=>a.feels-b.feels);
   $("strip").innerHTML=s.map(f=>`<figure data-id="${f.id}"${f.clip?' class="has-clip"':""}><img src="${f.img}" alt="" loading="lazy">${deg(f.feels)}°</figure>`).join("");
   const lo=s[0].feels,hi=s.at(-1).feels;
   $("ramp").style.background=`linear-gradient(90deg,${[0,.2,.4,.6,.8,1].map(k=>tcol(lo+(hi-lo)*k)).join(",")})`;}
