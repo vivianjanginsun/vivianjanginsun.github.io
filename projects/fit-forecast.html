@@ -19,7 +19,7 @@
 :root{color-scheme:light;--bg:light-dark(#ffffff,#101114);--ink:light-dark(#121316,#f3f3f1);--soft:light-dark(#5b5f66,#a8abb2);--line:light-dark(#e6e6e3,#2a2c31);--card:light-dark(#fff,#1a1b1f);--sky:#bcd9ff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:color-mix(in srgb,var(--page-tint,#bcd9ff) 32%,#fff);transition:background .8s ease;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2,.big{font-family:Archivo,Inter,sans-serif;font-stretch:112%;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
@@ -90,6 +90,7 @@ main#main{max-width:none;padding:0}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .card{margin:0}
+.card figcaption,.strip figure{color:#2b2d31}
 .card img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block;background:var(--line)}
 .card figcaption{font-size:13px;padding-top:8px;line-height:1.4;color:var(--soft)}
 .card figcaption b{color:var(--ink);font-size:15px}
@@ -199,18 +200,18 @@ function quip(feels,best){const d=best.f.feels-feels;
   if(Math.abs(d)<=2)return"I've dressed for almost exactly this. Here's what I wore:";
   return"Here's what I wore on days that felt like this:"}
 
-function card(f,cls,extra=""){return`<figure class="${cls}${f.clip?" has-clip":""}"${f.clip?` data-id="${f.id}"`:""}>${extra}<img src="${f.img}" alt="Fit check from ${esc(fmtDate(f.date))}, ${esc(f.cond)}" loading="lazy"><figcaption class="meta"><b>${deg(f.avg)}°</b> day avg · ${f.override?"styled for it":`${deg(f.lo)}–${deg(f.hi)}°`}<br>${esc(f.cond)} · ${esc(fmtDate(f.date))}</figcaption></figure>`}
+function card(f,cls,extra=""){return`<figure class="${cls}${f.clip?" has-clip":""}"${f.clip?` data-id="${f.id}"`:""}>${extra}<img src="${f.img}" alt="Fit check from ${esc(fmtDate(f.date))}" loading="lazy"><figcaption class="meta"><b>${deg(f.avg)}°</b> ${f.override?"· styled for it":`· ${deg(f.lo)}–${deg(f.hi)}°`}<br>${esc(fmtDate(f.date))}</figcaption></figure>`}
 
 function render(){
   let w=override||(place&&place[when]);
   if(!w)return;
   const [t,fl,code,pp]=w; const wet=override?override[4]:(code>=51||pp>=50);
   const feels=override?override[0]:(place.hl?(place.hl[0]+place.hl[1])/2:fl);
-  $("hero").style.background=tcol(feels);
+  $("hero").style.background=tcol(feels); document.body.style.setProperty("--page-tint",tcol(feels));
   $("where").innerHTML=override?`Custom weather <small>· from the slider</small>`:`${esc(place.name)}<small>· ${esc(place.country||"")}</small>`;
   $("temp").innerHTML=`${deg(feels)}<sup>°${unit}</sup>`;
   $("hl").innerHTML=(!override&&place.hl)?`<div><span>High</span>${deg(place.hl[0])}°</div><div><span>Low</span>${deg(place.hl[1])}°</div>`:"";
-  $("cond").innerHTML=override?`<span>Day average</span>`:`${esc(WMO[code]||"")} <span>· today's average · ${deg(t)}° right now${pp>=30?` · ${pp}% chance of rain`:""}</span>`;
+  $("cond").innerHTML=override?`<span>Average for the day</span>`:`<span>Today's average · ${deg(t)}° right now</span>`;
   const m=match(feels,wet);
   $("line").textContent=quip(feels,m[0]);
   const rot=["-2.5deg","1.5deg","-1deg"];
