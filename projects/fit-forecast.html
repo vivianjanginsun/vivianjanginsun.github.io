@@ -132,12 +132,12 @@ figure.playing::after{opacity:0}
   </div>
   <div class="ctrl">
    <div class="find">
+    <div class="chips" id="chips"></div>
     <form class="searchrow" id="sform" autocomplete="off">
      <input id="q" type="search" placeholder="Try another city…" aria-label="Search a city">
      <button class="btn ghost" type="button" id="geo">Use my location</button>
      <ul class="sugg" id="sugg" hidden></ul>
     </form>
-    <div class="chips" id="chips"></div>
    </div>
    <div class="play" id="play">
     <label for="slider">Try any weather</label>
@@ -208,12 +208,12 @@ function render(){
   const [t,fl,code,pp]=w; const wet=override?override[4]:(code>=51||pp>=50);
   const feels=override?override[0]:(place.hl?(place.hl[0]+place.hl[1])/2:fl);
   $("hero").style.background=tcol(feels); document.body.style.setProperty("--page-tint",tcol(feels));
-  $("where").innerHTML=override?`Custom weather <small>· from the slider</small>`:`${esc(place.name)}<small>· ${esc(place.country||"")}</small>`;
+  $("where").innerHTML=place?`${esc(place.name)}<small>· ${esc(place.country||"")}</small>`:"";
   $("temp").innerHTML=`${deg(feels)}<sup>°${unit}</sup>`;
   $("hl").innerHTML=(!override&&place.hl)?`<div><span>High</span>${deg(place.hl[0])}°</div><div><span>Low</span>${deg(place.hl[1])}°</div>`:"";
-  $("cond").innerHTML=override?`<span>Average for the day</span>`:`<span>Today's average · ${deg(t)}° right now</span>`;
+  $("cond").innerHTML=override?"":`<span>${deg(t)}° right now</span>`;
   const m=match(feels,wet);
-  $("line").textContent=quip(feels,m[0]);
+  $("line").textContent="Fit Ideas";
   const rot=["-2.5deg","1.5deg","-1deg"];
   $("picks").innerHTML=m.map((x,i)=>card(x.f,"pick",i===0?'<span class="lab">Closest match</span>':"").replace('class="pick',`style="--r:${rot[i]}" class="pick`)).join("");
   const ids=new Set(m.map(x=>x.f.id));
@@ -247,12 +247,12 @@ async function forecast(name,country,lat,lon){
   return{name,country,lat,lon,now:[d.current.temperature_2m,d.current.apparent_temperature,d.current.weather_code,H.precipitation_probability[iN]],tonight:at((hr>=21?tom:day)+"T21:00"),tomorrow:at(tom+"T13:00"),hl:[d.daily.temperature_2m_max[0],d.daily.temperature_2m_min[0]]};
 }
 function setPlace(p){place=p;override=null;chipsLive();render()}
-function demoNote(){$("note").textContent="Couldn't load live weather just now, so this shows a sample day in New York. Try a city below."}
+function demoNote(){$("note").textContent="Couldn't load live weather just now, so this shows a sample day in New York. Try a city above."}
 async function boot(){
   renderStrip();setUnit(unit);
   try{const ip=await tfetch("https://ipapi.co/json/",4000);
     if(!store.get("ff-unit")&&ip.country_code==="US")setUnit("F");
-    setPlace(await forecast(ip.city,ip.country_name,ip.latitude,ip.longitude));live=true;$("note").textContent="Rough location from your network. Not right? Search or use your location.";
+    setPlace(await forecast(ip.city,ip.country_name,ip.latitude,ip.longitude));live=true;$("note").textContent="";
     SNAP.length=0;// live mode: chips load live too
   }catch(e){live=false;setPlace(SNAP[0]);demoNote()}
   chipsLive();
@@ -276,14 +276,14 @@ $("geo").onclick=()=>{
   navigator.geolocation.getCurrentPosition(async pos=>{const{latitude:la,longitude:lo}=pos.coords;
     try{let name="Your location",country="";try{const r=await tfetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`);name=r.city||r.locality||name;country=r.countryName||""}catch(e){}
       setPlace(await forecast(name,country,la,lo));$("note").textContent="Using your device location. It stays in your browser."}
-    catch(e){$("note").textContent="Couldn't load the weather just now. Try a city below."}},
-  ()=>{$("note").textContent="No problem. Search a city or pick one below."},{timeout:8000,maximumAge:600000})};
+    catch(e){$("note").textContent="Couldn't load the weather just now. Try a city above."}},
+  ()=>{$("note").textContent="No problem. Search a city or pick one above."},{timeout:8000,maximumAge:600000})};
 let qt;
 $("q").oninput=()=>{clearTimeout(qt);const q=$("q").value.trim();if(q.length<2){$("sugg").hidden=true;return}
   qt=setTimeout(async()=>{let res=[];
     if(live){try{const r=await tfetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en`);res=(r.results||[]).map(x=>[x.name,[x.admin1,x.country].filter(Boolean).join(", "),x.latitude,x.longitude])}catch(e){}}
     else res=CHIPS.filter(c=>c[0].toLowerCase().includes(q.toLowerCase()));
-    $("sugg").innerHTML=res.length?res.map((r,i)=>`<li><button type="button" data-i="${i}">${esc(r[0])} <span style="opacity:.6">${esc(r[1])}</span></button></li>`).join(""):`<li style="padding:10px 12px">${live?"No matches":"Live search is unavailable right now. Try a city below."}</li>`;
+    $("sugg").innerHTML=res.length?res.map((r,i)=>`<li><button type="button" data-i="${i}">${esc(r[0])} <span style="opacity:.6">${esc(r[1])}</span></button></li>`).join(""):`<li style="padding:10px 12px">${live?"No matches":"Live search is unavailable right now. Try a city above."}</li>`;
     $("sugg").hidden=false;$("sugg").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const r=res[+b.dataset.i];$("sugg").hidden=true;$("q").value="";
       if(live){try{setPlace(await forecast(...r))}catch(e){}}else{const s=SNAP.find(x=>x.name===r[0]);if(s)setPlace(s)}chipsLive()}},250)};
 $("sform").onsubmit=e=>{e.preventDefault();const b=$("sugg").querySelector("button");if(b)b.click()};
