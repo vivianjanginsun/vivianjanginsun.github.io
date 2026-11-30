@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Stats | Vivian Insun Jang</title>
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..500&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.stats{max-width:var(--page);margin:0 auto;padding:0 clamp(16px,4vw,40px) 3rem}
+.stats h1{margin:.5rem 0 .25rem}
+.stats .sub{color:#5b5f66;margin:0 0 2rem}
+.total{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin:0 0 2.2rem}
+.total b{font-size:clamp(56px,10vw,96px);line-height:1;font-weight:700}
+.total span{font-size:1.15rem;color:#5b5f66}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid #d9d9d6}
+.rows li{display:grid;grid-template-columns:minmax(9rem,16rem) 1fr 4.5rem;align-items:center;gap:1rem;padding:.8rem 0;border-bottom:1px solid #d9d9d6}
+.rows a{color:inherit}
+.bar{height:12px;border-radius:999px;background:#e9e7e1;overflow:hidden}
+.bar i{display:block;height:100%;background:#2b2d31;border-radius:999px;transition:width .6s ease}
+.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.msg{background:#f4efe3;border-radius:10px;padding:1rem 1.2rem;margin:0 0 2rem;line-height:1.5}
+.more{margin-top:2rem;color:#5b5f66}
+@media(max-width:600px){.rows li{grid-template-columns:1fr 4rem}.rows .bar{grid-column:1 / -1;order:3}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="wordmark" href="index.html">Vivian Insun Jang</a>
+  <nav aria-label="Site">
+    <a href="index.html#projects">Projects</a>
+    <a href="about.html">About</a>
+  </nav>
+</header>
+<main id="main" class="stats">
+  <h1>Site stats</h1>
+  <p class="sub">All-time visits, from GoatCounter. Refreshes each time you open this page.</p>
+  <div class="msg" id="msg" hidden></div>
+  <div class="total"><b id="total">–</b><span>visits in total</span></div>
+  <ul class="rows" id="rows"></ul>
+  <p class="more">Referrers, countries and devices: <a href="https://vivianinsunjang.goatcounter.com" target="_blank" rel="noopener">GoatCounter dashboard</a>.</p>
+</main>
+<script>
+{
+const GC="https://vivianinsunjang.goatcounter.com/counter/";
+const PAGES=[["Home","/"],["Fit Forecast","/projects/fit-forecast.html"],["Stained Glass","/projects/stained-glass.html"],["As One Thinketh","/projects/as-one-thinketh.html"],["Language Play","/projects/language-play.html"],["Programming for the Visual Arts","/projects/programming-for-the-visual-arts.html"],["Window in a Den","/projects/window-in-a-den.html"],["About","/about.html"]];
+const num=s=>Number(String(s||"0").replace(/[^0-9]/g,""))||0;
+async function get(path){
+  try{const r=await fetch(GC+encodeURIComponent(path)+".json");
+    if(r.status===404)return 0;           // page not visited yet
+    if(!r.ok)throw new Error(r.status);
+    return num((await r.json()).count)}
+  catch(e){return null}
+}
+(async()=>{
+  const total=await get("TOTAL");
+  if(total===null){const m=document.getElementById("msg");m.hidden=false;document.querySelector(".total").hidden=true;
+    m.textContent="Couldn't load counts. In GoatCounter, turn on Settings → \"Allow adding visitor counts on your website\", then reload this page.";return}
+  document.getElementById("total").textContent=total.toLocaleString();
+  const counts=await Promise.all(PAGES.map(p=>get(p[1])));
+  const rows=PAGES.map((p,i)=>({name:p[0],path:p[1],n:counts[i]||0})).sort((a,b)=>b.n-a.n);
+  const max=Math.max(1,...rows.map(r=>r.n));
+  const ul=document.getElementById("rows");
+  for(const r of rows){
+    const li=document.createElement("li");
+    const a=document.createElement("a");a.href=r.path==="/"?"index.html":r.path.slice(1);a.textContent=r.name;
+    const bar=document.createElement("div");bar.className="bar";const i=document.createElement("i");i.style.width="0";bar.appendChild(i);
+    const n=document.createElement("span");n.className="n";n.textContent=r.n.toLocaleString();
+    li.append(a,bar,n);ul.appendChild(li);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.width=(r.n/max*100)+"%"}));
+  }
+})();
+}
+</script>
+</body>
+</html>
