@@ -166,6 +166,7 @@ a.pane:hover .name { color: var(--ruby); }
   margin: 0 0 0.6rem;
 }
 .project-head .tags { margin: 0; color: var(--muted); }
+.project-head h1 .ko { font-family: "Gowun Dodum", sans-serif; font-size: 0.55em; color: var(--muted); white-space: nowrap; }
 
 .story { max-width: var(--measure); }
 .story p { font-size: 1.22rem; line-height: 1.7; margin: 2rem 0; }
