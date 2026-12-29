@@ -186,6 +186,7 @@ a.pane:hover .name { color: var(--ruby); }
   background: #fff;
 }
 .phone iframe { display: block; width: 100%; height: 100%; border: 0; }
+.story .phone-demo video.tour { width: min(390px, 100%); margin: 0 auto; background: transparent; border-radius: 0; }
 
 .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
