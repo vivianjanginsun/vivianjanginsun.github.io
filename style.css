@@ -3,10 +3,10 @@
    Everything else stays quiet so the window carries the page. */
 
 :root {
-  --glass: #F3F5F7;   /* page: clear glass, cool daylight */
+  --glass: #F3F5F7; /* page: clear glass, cool daylight */
   --ink: #1E2024;
   --muted: #5B6068;
-  --lead: #34363B;    /* came between panes */
+  --lead: #34363B; /* came between panes */
   --cobalt: #2457A6;
   --ruby: #B8352F;
   --amber: #E2A93B;
@@ -115,7 +115,6 @@ a:focus-visible, .pane:focus-visible {
   grid-template-rows: repeat(2, minmax(230px, 19rem));
 }
 .window .p1 { grid-row: span 2; }
-.window .p6 { grid-column: span 2; }
 
 .pane {
   position: relative;
@@ -151,6 +150,7 @@ a.pane:hover img, a.pane:hover video { filter: brightness(1.08) saturate(1.1); t
 a.pane:hover .name { color: var(--ruby); }
 
 .window .p1 video { object-position: 50% 35%; }
+.window .p7 img { object-position: 0 0; }
 
 .window.single { display: block; }
 .window.single .pane { aspect-ratio: 16 / 10; }
@@ -173,6 +173,19 @@ a.pane:hover .name { color: var(--ruby); }
 .story figure img, .story figure video { width: 100%; border-radius: 3px; background: #fff; }
 .story figure.wide { width: min(var(--page) - 5rem, 100vw - 2 * clamp(16px, 4vw, 40px)); }
 .story figcaption { font-size: 0.95rem; color: var(--muted); margin-top: 0.6rem; }
+
+/* A live app shown in a phone-shaped frame */
+.phone-demo { text-align: center; }
+.phone {
+  width: min(390px, 100%);
+  height: min(780px, 82vh);
+  margin: 0 auto;
+  border: var(--came) solid var(--lead);
+  border-radius: 34px;
+  overflow: hidden;
+  background: #fff;
+}
+.phone iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
@@ -231,7 +244,6 @@ a.pane:hover .name { color: var(--ruby); }
   :root { --came: 7px; }
   .window { grid-template-columns: 1fr; grid-template-rows: 16rem; grid-auto-rows: 14rem; }
   .window .p1 { grid-row: span 2; }
-  .window .p6 { grid-column: auto; }
   .intro { padding: 1.5rem 0 2.5rem; }
   .story p { font-size: 1.12rem; }
   .pair-grid { grid-template-columns: 1fr; }
